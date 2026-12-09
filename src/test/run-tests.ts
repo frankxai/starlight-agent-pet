@@ -537,12 +537,34 @@ async function runTests() {
   assert(receipts[0].includes('Nothing shipped and nothing is held.'), 'Receipt says plainly when nothing happened');
   assert(receipts[1].includes('Two things shipped, one is held.'), 'Receipt counts shipped and held work');
   assert(receipts[1].indexOf('Fix the pricing page layout bug') < receipts[1].indexOf('## Shipped'), 'Receipt leads with the decision');
-  assert(receipts[1].includes('I would take the day.') && receipts[1].includes('I am confident.'), 'Receipt states the recommendation and confidence');
+  assert(receipts[1].includes('My recommendation: take the day.') && receipts[1].includes('I am confident.'), 'Receipt states the recommendation and confidence');
   assert(receipts[1].includes('frankxai/site #41'), 'Receipt names real refs');
   assert(receipts[2].includes('Nothing shipped, two things are held.') && !receipts[2].includes('## Shipped'), 'All-held night omits the shipped section');
   assert(receipts.every(r => !/—/.test(r) && !/\bnot\b[^.\n]*\bbut\b/i.test(r)), 'Receipt avoids em dashes and not-but phrasing');
   assert(receipts.every(r => !/\b[A-Z]{4,}\b/.test(r)), 'Receipt has no all-caps words');
   assert(receipts.every(r => r.split(/\s+/).length < 200), 'Receipt reads in under a minute');
+  assert(receipts.every(r => !r.includes('**')), 'Receipt has no bold markup');
+  const decisionBlock = (r: string) => r.split('\n## ')[0].split('\n');
+  assert(receipts.every(r => decisionBlock(r).every(l => l.length <= 100 && !l.includes('—'))), 'Summary and decision block stay within 100 characters');
+  const noConf = renderMorningReceipt({ ...normalNight, decision: { ...normalNight.decision!, confidence: undefined } });
+  assert(!/sure|confident/.test(noConf), 'Receipt omits the confidence sentence when absent');
+  const iRec = renderMorningReceipt({ ...normalNight, decision: { ...normalNight.decision!, recommendation: 'I would wait' } });
+  assert(iRec.includes('My recommendation: I would wait.'), 'Receipt keeps a first-person recommendation intact');
+  const heldOf = (reason: string, waitingOn: string) =>
+    renderMorningReceipt({ ...emptyNight, held: [{ title: 'T', repo: 'r/x', reason, waitingOn }] });
+  assert(!heldOf('', '').includes('Waiting on') && !heldOf('', '').includes('. .'), 'Held item with empty fields renders no stub');
+  assert(heldOf('Blocked.', 'a reviewer.').includes('- T (r/x). Blocked. Waiting on a reviewer.\n'), 'Held item does not double trailing periods');
+  assert(heldOf('', 'a reviewer').includes('- T (r/x). Waiting on a reviewer.'), 'Held item with empty reason still names who is waited on');
+  const counts = (shipped: number, held: number) => renderMorningReceipt({
+    ...emptyNight,
+    shipped: Array.from({ length: shipped }, (_, i) => ({ title: `S${i}`, repo: 'r/x', ref: `#${i}`, evidence: 'ok' })),
+    held: Array.from({ length: held }, (_, i) => ({ title: `H${i}`, repo: 'r/x', reason: 'r', waitingOn: 'w' }))
+  });
+  assert(counts(1, 0).includes('One thing shipped, nothing is held.'), 'Summary is singular for one shipped');
+  assert(counts(0, 1).includes('Nothing shipped, one thing is held.'), 'Summary is singular for one held');
+  assert(counts(10, 1).includes('Ten things shipped, one is held.'), 'Summary spells out ten');
+  assert(counts(11, 12).includes('11 things shipped, 12 are held.'), 'Summary uses digits beyond ten');
+  assert(counts(0, 11).includes('Nothing shipped, 11 things are held.'), 'Summary handles 11 held with none shipped');
   assert(parseReceiptInput({ since: 'a', until: 'b' }).shipped.length === 0, 'Receipt input tolerates missing lists');
   let rejected = false;
   try { parseReceiptInput({}); } catch { rejected = true; }

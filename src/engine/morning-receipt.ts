@@ -71,7 +71,11 @@ export function parseReceiptInput(raw: unknown): ReceiptInput {
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const count = (n: number) => (n < WORDS.length ? WORDS[n] : String(n));
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const sentence = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : s.trim() + '.');
+const sentence = (s: string) => {
+  const t = (s ?? '').trim();
+  return t === '' ? '' : /[.!?]$/.test(t) ? t : t + '.';
+};
+const join = (...parts: string[]) => parts.filter(Boolean).join(' ');
 
 function summaryLine(shipped: number, held: number): string {
   const s = shipped === 0 ? 'Nothing shipped' : `${cap(count(shipped))} ${shipped === 1 ? 'thing' : 'things'} shipped`;
@@ -89,12 +93,13 @@ const CONFIDENCE = {
 
 function decisionLines(d: ReceiptDecision | null): string[] {
   if (!d) return ['Nothing needs a decision from you.'];
-  const sure = (d.confidence && CONFIDENCE[d.confidence]) || 'I have not rated how sure I am.';
+  const sure = d.confidence ? CONFIDENCE[d.confidence] : '';
   return [
-    `**${sentence(d.question)}**`,
-    `I would ${sentence(d.recommendation)} ${sentence(d.reason)} ${sure}`,
-    `If this waits: ${sentence(d.costOfWaiting)}`
-  ];
+    sentence(d.question),
+    join('My recommendation:', sentence(d.recommendation)),
+    join(sentence(d.reason), sure),
+    join('If this waits:', sentence(d.costOfWaiting))
+  ].filter(Boolean);
 }
 
 export function renderMorningReceipt(input: ReceiptInput): string {
@@ -109,7 +114,7 @@ export function renderMorningReceipt(input: ReceiptInput): string {
   }
   if (input.held.length) {
     out.push('## Held', '');
-    for (const h of input.held) out.push(`- ${h.title} (${h.repo}). ${sentence(h.reason)} Waiting on ${sentence(h.waitingOn)}`);
+    for (const h of input.held) out.push(`- ${join(`${h.title} (${h.repo}).`, sentence(h.reason), h.waitingOn?.trim() ? `Waiting on ${sentence(h.waitingOn)}` : '')}`);
     out.push('');
   }
   if (input.notes.length) {

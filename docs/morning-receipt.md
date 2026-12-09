@@ -29,9 +29,10 @@ starlight-pet receipt night.json --out morning-receipt.md
 
 - `since` and `until` are required strings and are printed as given.
 - `shipped`, `held` and `notes` may be empty or missing.
+- Empty `reason` or `waitingOn` text on a held item is left out, and trailing punctuation is not doubled.
 - `decision` may be `null` when nothing needs a decision.
-- `recommendation` is a verb phrase, such as `take the day`, because the page says "I would take the day."
-- `confidence` is optional (`high`, `medium` or `low`). Without it the page says the Queen has not rated how sure she is. This is the one field beyond the base shape, since confidence cannot be worked out from the other fields.
+- `recommendation` is printed after "My recommendation:" as its own sentence, so any wording works, such as `take the day` or `I would hold the launch`.
+- `confidence` is optional (`high`, `medium` or `low`). Without it the page leaves the confidence sentence out. This is the one field beyond the base shape, since confidence cannot be worked out from the other fields.
 
 ## Voice
 
