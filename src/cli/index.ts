@@ -2,6 +2,7 @@ import { FleetAggregator } from '../engine/aggregator';
 import { FileSystemWatcher } from '../engine/watcher';
 import { TelemetryServer } from '../engine/server';
 import { PetSkinId } from '../engine/types';
+import { jsonFileAdapter, writeMorningReceipt } from '../engine/morning-receipt';
 import { exec } from 'child_process';
 import path from 'path';
 import fs from 'fs';
@@ -96,6 +97,24 @@ export async function runCli(args: string[]) {
       break;
     }
 
+    case 'receipt': {
+      const input = args[1];
+      if (!input) {
+        console.log('Usage: starlight-pet receipt <input.json> [--out morning-receipt.md]');
+        break;
+      }
+      const outIdx = args.indexOf('--out');
+      const out = outIdx > 0 && args[outIdx + 1] ? args[outIdx + 1] : 'morning-receipt.md';
+      try {
+        await writeMorningReceipt(jsonFileAdapter(input), out);
+        console.log(`\x1b[32m[✓] Morning receipt written to:\x1b[0m ${out}`);
+      } catch (err: any) {
+        console.error(`Could not write the morning receipt: ${err.message}`);
+        process.exitCode = 1;
+      }
+      break;
+    }
+
     case 'hooks': {
       const sub = args[1];
       if (sub === 'install') {
@@ -121,6 +140,7 @@ Commands:
   \x1b[36mstarlight-pet sync\x1b[0m           Export multi-machine telemetry snapshot
   \x1b[36mstarlight-pet report\x1b[0m         Generate Markdown usage and cost breakdown
   \x1b[36mstarlight-pet report --json\x1b[0m  Output raw JSON telemetry
+  \x1b[36mstarlight-pet receipt <file>\x1b[0m   Write a morning receipt page from normalized JSON (see docs/morning-receipt.md)
   \x1b[36mstarlight-pet hooks install\x1b[0m  Install drop-in lifecycle hooks into Claude Code
       `);
       break;

@@ -7,6 +7,7 @@ import { AntigravityParser } from '../engine/parsers/antigravity';
 import { TokenUsage } from '../engine/types';
 import { normalizeTokscaleDailyReport, normalizeTokscaleQuotaReport, UsageIntelligence } from '../engine/usage';
 
+import { parseReceiptInput, renderMorningReceipt, ReceiptInput } from '../engine/morning-receipt';
 import { CommandCenterBridge } from '../engine/command-center';
 
 process.env.STARLIGHT_DISABLE_TOKSCALE = '1';
@@ -501,6 +502,51 @@ async function runTests() {
   const missingFreshnessService = new CompactHudService(missingFreshnessMock, commandCenter);
   const missingFreshnessSnapshot = await missingFreshnessService.getSnapshot();
   assert(missingFreshnessSnapshot.freshness.activity.status === 'unavailable', 'Snapshot provides fallback freshness if missing in snapshot');
+
+  // Morning receipt
+  console.log('\nTesting Queen morning receipt...');
+  const window = { since: '2026-12-08T22:00Z', until: '2026-12-09T06:00Z' };
+  const emptyNight: ReceiptInput = { ...window, shipped: [], held: [], decision: null, notes: [] };
+  const normalNight: ReceiptInput = {
+    ...window,
+    shipped: [
+      { title: 'Pricing page copy', repo: 'frankxai/site', ref: '#41', evidence: 'checks passed on 4e1c9a2' },
+      { title: 'Cache rate fix', repo: 'frankxai/starlight-agent-pet', ref: '#12', evidence: 'run-tests passed' }
+    ],
+    held: [{ title: 'Pricing page layout', repo: 'frankxai/site', reason: 'The checker found a bug I agree with', waitingOn: 'your call on the fix' }],
+    decision: {
+      question: 'Fix the pricing page layout bug before launch?',
+      recommendation: 'take the day',
+      reason: 'The checker found a real bug and I agree with it',
+      costOfWaiting: 'the launch slips by one day',
+      confidence: 'high'
+    },
+    notes: ['The lane ledger had no entries after 03:00.']
+  };
+  const allHeld: ReceiptInput = {
+    ...window,
+    shipped: [],
+    held: [
+      { title: 'Billing webhook', repo: 'frankxai/api', reason: 'Checks failed on #7', waitingOn: 'a fix from the maker' },
+      { title: 'Docs sweep', repo: 'frankxai/docs', reason: 'Review not started', waitingOn: 'a reviewer' }
+    ],
+    decision: null,
+    notes: []
+  };
+  const receipts = [renderMorningReceipt(emptyNight), renderMorningReceipt(normalNight), renderMorningReceipt(allHeld)];
+  assert(receipts[0].includes('Nothing shipped and nothing is held.'), 'Receipt says plainly when nothing happened');
+  assert(receipts[1].includes('Two things shipped, one is held.'), 'Receipt counts shipped and held work');
+  assert(receipts[1].indexOf('Fix the pricing page layout bug') < receipts[1].indexOf('## Shipped'), 'Receipt leads with the decision');
+  assert(receipts[1].includes('I would take the day.') && receipts[1].includes('I am confident.'), 'Receipt states the recommendation and confidence');
+  assert(receipts[1].includes('frankxai/site #41'), 'Receipt names real refs');
+  assert(receipts[2].includes('Nothing shipped, two things are held.') && !receipts[2].includes('## Shipped'), 'All-held night omits the shipped section');
+  assert(receipts.every(r => !/—/.test(r) && !/\bnot\b[^.\n]*\bbut\b/i.test(r)), 'Receipt avoids em dashes and not-but phrasing');
+  assert(receipts.every(r => !/\b[A-Z]{4,}\b/.test(r)), 'Receipt has no all-caps words');
+  assert(receipts.every(r => r.split(/\s+/).length < 200), 'Receipt reads in under a minute');
+  assert(parseReceiptInput({ since: 'a', until: 'b' }).shipped.length === 0, 'Receipt input tolerates missing lists');
+  let rejected = false;
+  try { parseReceiptInput({}); } catch { rejected = true; }
+  assert(rejected, 'Receipt input without a window is rejected');
 
   // Clean up
   if (fs.existsSync(testDbPath)) {
