@@ -1,6 +1,6 @@
 # Starlight Queen: story pass
 
-Status: draft for Frank to edit. Everything here is (proposed). It builds on docs/queen-character.md and changes nothing in it. Braces such as {n} are placeholders the app would fill from measured data. No figure in this file is real.
+Status: draft for Frank to edit. Everything here is (proposed). It builds on docs/queen-character.md and changes nothing in it. The orb is one skin the app can show for her. Her body and face are an open question for Frank, and no canon image is described here (proposed, open). Braces such as {n} are placeholders the app would fill from measured data. No figure in this file is real.
 
 ## 1. What she wants (proposed)
 
