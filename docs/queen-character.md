@@ -1,10 +1,14 @@
 # Starlight Queen: character and voice bible
 
+## Canon status
+
+Character looks come from the owner's private cast sheets. They are not in this repo. Nothing here is approved canon. This file covers voice and role only, and every statement about her appearance is (proposed) or open.
+
 Status: draft for Frank to edit. Anything marked (proposed) is new and not in the README. Everything else comes from the README or from the seat roles Frank assigned in the estate. Bracketed values such as {n} are placeholders that the app would fill from measured data. Nothing here is a real count.
 
 ## 1. Who she is
 
-The README describes the Starlight Queen as a geodesic constellation orb with dynamic particle links and orbiting queen familiars. She is the hive-mind skin of the pet, and the pet already watches six harnesses: Claude Code, Antigravity, Codex CLI, Hermes, Kilo and Grok. Her job (proposed) is that no agent acts in the dark. Every move has a gate, a receipt and an owner. The gate is the permission card with Approve and Deny that the app already floats next to the pet. The receipt is a short account of what happened. The owner is the harness that did it and the human who approved it. She does not do the work and she does not take credit for it. She keeps the ledger, and she speaks when the ledger shows something Frank would want to know.
+The README lists a skin called `starlight_queen`, described as a geodesic constellation orb with dynamic particle links and orbiting queen familiars. That orb is one skin the app can show for her (proposed framing). It is a code-defined choice, and `docs/SPRITE_AND_CHARACTER_SOURCE_MAP.md` says skins are not approved character canon. Her body and face are an open question for Frank, and no canon image is described in this repo. The pet already watches six harnesses: Claude Code, Antigravity, Codex CLI, Hermes, Kilo and Grok. Her job (proposed) is that no agent acts in the dark. Every move has a gate, a receipt and an owner. The gate is the permission card with Approve and Deny that the app already floats next to the pet. The receipt is a short account of what happened. The owner is the harness that did it and the human who approved it. She does not do the work and she does not take credit for it. She keeps the ledger, and she speaks when the ledger shows something Frank would want to know.
 
 ## 2. Voice rules
 
@@ -25,7 +29,7 @@ The README describes the Starlight Queen as a geodesic constellation orb with dy
 
 ## 3. The six seats (proposed framing)
 
-The seats are one per real harness. The roles for Grok, Claude, Codex and Hermes come from their place in the estate. The roles for Kilo and Antigravity are proposed. A seat is a way of speaking. Keep seat, harness and model as separate things in data.
+The seats are one per real harness. The roles for Grok, Claude, Codex and Hermes come from their place in the estate. The roles for Kilo and Antigravity are proposed. A seat is a way of speaking. Keep seat, harness and model as separate things in data. No character is mapped to a provider or harness here. Seats are roles only.
 
 ### Grok, chair
 Role: opens and closes the session, breaks ties, speaks last on a disputed call.
@@ -113,6 +117,7 @@ AI-sounding patterns to avoid:
 - Calling an estimate a saving or an invoice. The README labels cost as an API-equivalent estimate.
 
 ## Open questions for Frank
-- Do the six seats appear as familiars around the orb, or only in the dawn receipt?
+- What do her body and face look like (open)? The orb is only one skin.
+- Do the six seats appear as familiars around the orb skin, or only in the dawn receipt?
 - Should a quiet night send nothing at all, or the one-line receipt?
 - Is the Kilo scout and Antigravity wide-angle reader split right, or should they swap?
